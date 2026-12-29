@@ -17,7 +17,7 @@
   // 비어 있으면 기존 localStorage 전용 모드로 동작하고, URL이 들어오면 구글 시트와 양방향 동기화합니다.
   // 계약: GET -> { ok: true, comments: [...] }
   //      POST { action: "add", comment } | { action: "update", id, status, adminNote } | { action: "delete", id }
-  const SYNC_ENDPOINT = "";
+  const SYNC_ENDPOINT = "https://script.google.com/macros/s/AKfycbwLfDMzQ4IXf9F2jwgmHnhf31viOnSOdOK_xEz4um8lBka0tSD8kknSt5fle5Mpb6et/exec";
   const SYNC_HEADERS = { "Content-Type": "text/plain;charset=utf-8" };
 
   const state = {
