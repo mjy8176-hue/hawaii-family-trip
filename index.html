@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E4A48" />
+  <title>우리들의 하와이 · 2027 가족 오아후 여행 가이드</title>
+  <meta name="description" content="2027년 2월 8일–15일 7박 8일 11명 가족 오아후 여행 모바일 가이드. 일차별 세부 일정, 가족 의견 댓글창, 총괄 기획자 대시보드를 한 곳에서 확인하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- ==================== VIEW 1: 여행 일정 (FAMILY GUIDE) ==================== -->
+    <main id="viewItinerary" class="view-pane" aria-label="하와이 여행 일정">
+      <!-- Hero Cover -->
+      <header class="hero">
+        <img src="assets/photos/hero.jpg" alt="와이키키 듀크 카하나모쿠 라군과 야자수 풍경" class="hero-bg" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-top-bar">
+          <span class="hero-brand">OʻAHU TOGETHER</span>
+          <span id="heroDday" class="hero-dday">D-Day</span>
+        </div>
+
+        <div class="hero-content">
+          <p class="hero-eyebrow">Aloha, Hawaiʻi · Feb 2027</p>
+          <h1 class="hero-title">우리들의 하와이</h1>
+          <p class="hero-tagline">푸른 바다에서 뛰놀고, 함께 떠나는 오아후의 여덟 날.</p>
+
+          <div class="hero-meta-grid">
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">여행 일정</span>
+              <span class="hero-meta-value">2.08 – 2.15</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">함께하는 가족</span>
+              <span class="hero-meta-value">7박 8일 · 11명</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">숙소 거점</span>
+              <span class="hero-meta-value">빌리지 &amp; 가든인</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Trip Overview & Member Filter -->
+      <section class="section-pad" aria-label="여행 한눈에 보기">
+        <div class="overview-card">
+          <p class="section-kicker">THE JOURNEY</p>
+          <h2 class="section-heading">여행 한눈에 보기</h2>
+          <div id="phaseGrid" class="phase-grid"></div>
+          <div class="arrival-banner">
+            <span><strong>5 → 10 → 11명</strong> 순차 합류</span>
+            <span>월 5명 · 화 5명 · 목 1명</span>
+          </div>
+          <p class="disclaimer-text">
+            10명 투표 기반 초안 · 현지 하와이 시간 기준 · 각 일정 카드의 <strong>의견 남기기</strong>에서 가족 의견을 편하게 남겨주세요.
+          </p>
+        </div>
+
+        <div class="member-filter-bar" aria-label="내 일정 모아보기">
+          <div class="member-filter-head">
+            <span class="member-filter-title">누구의 일정을 볼까요?</span>
+            <span id="memberFilterStatus" class="member-filter-hint">이름을 누르면 내 일정이 강조돼요</span>
+          </div>
+          <div id="memberChips" class="member-chips" role="group" aria-label="가족 구성원 필터"></div>
+        </div>
+      </section>
+
+      <!-- Sticky Day Navigation -->
+      <nav class="day-nav-wrap" aria-label="일차별 이동">
+        <div id="dayNavScroller" class="day-nav-scroller"></div>
+        <div class="day-view-controls">
+          <span id="dayCountSummary">전체 8일 일정</span>
+          <button type="button" id="toggleSingleDayBtn" class="view-mode-toggle" aria-pressed="false">
+            선택 일차만 보기
+          </button>
+        </div>
+      </nav>
+
+      <!-- Day-by-Day Itinerary Container -->
+      <div id="itineraryList" class="itinerary-list"></div>
+    </main>
+
+    <!-- ==================== VIEW 2: 예약·차량·안내 (ESSENTIALS) ==================== -->
+    <section id="viewEssentials" class="view-pane" aria-label="차량 및 사전 예약 안내" hidden>
+      <div class="essentials-stack">
+        <div class="overview-card">
+          <p class="section-kicker">ON THE ROAD</p>
+          <h2 class="section-heading">차량 &amp; 공항 이동</h2>
+          <div id="vehicleList" class="schedule-cards"></div>
+          <p class="disclaimer-text">
+            두 대 모두 짐 적재까지 고려해 차종·보험·주차·추가운전자 비용을 비교 후 예약합니다. 국제면허증·한국면허증·여권을 준비해 주세요.
+          </p>
+        </div>
+
+        <div class="overview-card">
+          <div class="member-filter-head">
+            <div>
+              <p class="section-kicker">BOOKING CHECKLIST</p>
+              <h2 class="section-heading" style="margin-bottom:0;">미리 예약할 것</h2>
+            </div>
+            <span id="bookingProgress" class="target-chip">0 / 5 완료</span>
+          </div>
+          <div id="bookingList" class="booking-list" style="margin-top:12px;"></div>
+          <p class="disclaimer-text">
+            표시 금액은 USD 기준이며 세금·팁·교통·식비는 별도일 수 있습니다.
+          </p>
+        </div>
+
+        <!-- General Trip-wide Feedback -->
+        <div class="overview-card">
+          <p class="section-kicker">OUR FAMILY VOICE</p>
+          <h2 class="section-heading">일정 외 전체 의견 남기기</h2>
+          <p class="card-desc" style="margin-bottom:12px;">
+            특정 일차에 속하지 않는 숙소, 항공, 준비물, 공동 경비 관련 요청이나 아이디어가 있다면 이곳에 남겨주세요.
+          </p>
+          <div id="generalCommentBox"></div>
+        </div>
+
+        <!-- Photo Credits -->
+        <details class="credits-details">
+          <summary>사진 출처 및 가이드 참고 정보 (2026.12.28 초안)</summary>
+          <div id="photoCreditsGrid" class="credits-grid"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 총괄 기획자 대시보드 (ADMIN VIEW) ==================== -->
+    <section id="viewAdmin" class="view-pane" aria-label="총괄 기획자 의견 관리 대시보드" hidden>
+      <div class="admin-wrap">
+        <div class="admin-header-card">
+          <div class="admin-header-top">
+            <div>
+              <span class="admin-badge">PLANNER DASHBOARD</span>
+              <h2 class="admin-title">가족 의견 통합 관리</h2>
+              <p class="admin-sub">각 일정 카드에 제출된 가족들의 요청 사항을 한눈에 모아보고 상태를 관리합니다.</p>
+            </div>
+          </div>
+
+          <div id="adminKpiGrid" class="admin-kpi-grid"></div>
+        </div>
+
+        <!-- Day-by-Day Bar Chart -->
+        <div class="admin-panel">
+          <div class="admin-panel-head">
+            <h3 class="admin-panel-title">일차별 제출 의견 분포</h3>
+            <span id="adminDayChartHint" class="member-filter-hint">막대를 눌러 일차 필터</span>
+          </div>
+          <div id="adminDayBars" class="day-bars"></div>
+        </div>
+
+        <!-- Filters & Export Tools -->
+        <div class="admin-panel">
+          <div class="admin-filter-stack">
+            <div class="admin-search-row">
+              <input
+                type="search"
+                id="adminSearchInput"
+                class="field-input"
+                placeholder="내용, 일정명, 작성자 검색..."
+                aria-label="의견 검색"
+              />
+            </div>
+
+            <div class="admin-select-grid">
+              <select id="adminDayFilter" class="field-select" aria-label="일차 필터"></select>
+              <select id="adminCategoryFilter" class="field-select" aria-label="분류 필터"></select>
+              <select id="adminAuthorFilter" class="field-select" aria-label="작성자 필터"></select>
+            </div>
+
+            <div class="admin-toolbar">
+              <button type="button" id="exportCsvBtn" class="ghost-btn">엑셀(CSV) 내보내기</button>
+              <button type="button" id="exportJsonBtn" class="ghost-btn">JSON 백업</button>
+              <label class="ghost-btn" for="importJsonInput" style="cursor:pointer;">
+                JSON 불러오기
+                <input type="file" id="importJsonInput" accept="application/json" class="sr-only" />
+              </label>
+              <button type="button" id="clearSampleBtn" class="ghost-btn is-danger">예시 댓글 정리</button>
+              <button type="button" id="resetFiltersBtn" class="ghost-btn">필터 초기화</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Opinion Feed -->
+        <div class="admin-panel-head" style="padding: 0 4px;">
+          <h3 id="adminResultTitle" class="admin-panel-title">제출된 의견</h3>
+          <span id="adminSortNote" class="member-filter-hint">최신 등록순</span>
+        </div>
+        <div id="adminFeed" class="admin-feed"></div>
+
+        <!-- GitHub Pages Static Hosting Note -->
+        <div class="sync-tip-box">
+          <strong>GitHub Pages 정적 호스팅 안내:</strong> 현재 모든 댓글·상태·체크리스트는 브라우저 로컬 저장소에 즉시 저장되며, 위 <strong>CSV / JSON 백업</strong>으로 언제든 취합할 수 있습니다. 가족 여러 기기의 의견을 실시간으로 한 곳에 모으고 싶다면 <code>app.js</code> 상단의 <code>SYNC_ENDPOINT</code>에 Google Apps Script 또는 Formspree 웹훅 URL만 연결하면 바로 확장됩니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM FLOATING NAV ==================== -->
+    <nav class="bottom-nav" aria-label="주요 화면 전환">
+      <button type="button" class="bottom-nav-btn is-active" data-view="itinerary">
+        <span>여행 일정</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="essentials">
+        <span>예약·차량</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="admin">
+        <span>기획자 뷰</span>
+        <span id="navPendingBadge" class="nav-badge" hidden>0</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
