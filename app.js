@@ -2,7 +2,7 @@
   "use strict";
 
   const DATA = window.HAWAII_TRIP_DATA;
-  const STORAGE_KEY = "oahu_together_2027_comments_v1";
+  const STORAGE_KEY = "oahu_together_2027_comments_v2";
   const BOOKING_KEY = "oahu_together_2027_bookings_v1";
   const AUTHOR_KEY = "oahu_together_2027_last_author_v1";
 
