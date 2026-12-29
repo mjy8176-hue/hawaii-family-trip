@@ -6,8 +6,12 @@
   const BOOKING_KEY = "oahu_together_2027_bookings_v1";
   const AUTHOR_KEY = "oahu_together_2027_last_author_v1";
 
-  // 선택적 외부 수집 엔드포인트 (GitHub Pages에서 실시간 취합이 필요할 때 Google Apps Script / Formspree URL 입력)
+  // 선택적 외부 수집 엔드포인트 (Google Apps Script 웹 앱 URL)
+  // 비어 있으면 기존 localStorage 전용 모드로 동작하고, URL이 들어오면 구글 시트와 양방향 동기화합니다.
+  // 계약: GET -> { ok: true, comments: [...] }
+  //      POST { action: "add", comment } | { action: "update", id, status, adminNote } | { action: "delete", id }
   const SYNC_ENDPOINT = "";
+  const SYNC_HEADERS = { "Content-Type": "text/plain;charset=utf-8" };
 
   const state = {
     view: "itinerary", // 'itinerary' | 'essentials' | 'admin'
@@ -118,13 +122,53 @@
     }
   }
 
-  function optionalSync(comment) {
-    if (!SYNC_ENDPOINT) return;
-    fetch(SYNC_ENDPOINT, {
+  // ---------- Optional Sync (Google Apps Script / Google Sheets) ----------
+  // CORS preflight를 피하려고 text/plain으로 JSON 본문을 보냅니다.
+  function postToSync(payload) {
+    if (!SYNC_ENDPOINT) return Promise.resolve(false);
+    return fetch(SYNC_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(comment)
-    }).catch(() => {});
+      headers: SYNC_HEADERS,
+      redirect: "follow",
+      cache: "no-store",
+      body: JSON.stringify(payload)
+    })
+      .then((res) => res.json().catch(() => ({})))
+      .then((data) => Boolean(data && data.ok))
+      .catch(() => false);
+  }
+
+  function optionalSync(comment) {
+    return postToSync({ action: "add", comment });
+  }
+
+  function optionalSyncUpdate(target) {
+    if (!target) return Promise.resolve(false);
+    return postToSync({
+      action: "update",
+      id: target.id,
+      status: target.status,
+      adminNote: target.adminNote
+    });
+  }
+
+  function optionalSyncDelete(id) {
+    return postToSync({ action: "delete", id });
+  }
+
+  // 앱 시작 시 서버(구글 시트)의 최신 의견을 받아옵니다. 실패하면 localStorage 상태를 그대로 유지합니다.
+  function syncFromRemote() {
+    if (!SYNC_ENDPOINT) return Promise.resolve(false);
+    return fetch(SYNC_ENDPOINT, { cache: "no-store", redirect: "follow" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data || data.ok !== true || !Array.isArray(data.comments)) return false;
+        state.comments = data.comments;
+        saveComments();
+        renderAll();
+        return true;
+      })
+      .catch(() => false);
   }
 
   function getCommentsForItem(itemId) {
@@ -958,6 +1002,7 @@
         if (target) {
           target.status = nextStatus;
           saveComments();
+          optionalSyncUpdate(target);
           renderAdminDashboard();
           renderItinerary();
           renderEssentials();
@@ -972,6 +1017,7 @@
         const id = delBtn.dataset.deleteComment;
         state.comments = state.comments.filter((c) => c.id !== id);
         saveComments();
+        optionalSyncDelete(id);
         renderAll();
         showToast("의견을 삭제했습니다.");
         return;
@@ -1120,6 +1166,7 @@
         if (target) {
           target.adminNote = note;
           saveComments();
+          optionalSyncUpdate(target);
           renderItinerary();
           renderEssentials();
           showToast("총괄 기획자 답변을 저장했습니다.");
@@ -1167,6 +1214,8 @@
     renderPhases();
     renderAll();
     bindEvents();
+    // SYNC_ENDPOINT가 설정돼 있으면 앱 시작 직후 서버의 최신 의견으로 갱신 (실패 시 localStorage 유지)
+    syncFromRemote();
   }
 
   init();
