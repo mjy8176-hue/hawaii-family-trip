@@ -527,7 +527,7 @@ window.HAWAII_TRIP_DATA = {
       subtitle: "드라마틱한 쿠알로아 산맥, 푸른 라니카이, 마지막 가족 저녁",
       summary: "11명 · 차량 2대 공동 이동",
       heroPhoto: "assets/photos/kualoa.jpg",
-      guideNote: "기본 2팀 또는 짚라인 3팀 중 하나만 시행합니다. 쿠알로아 이외에는 전원이 차량 2대로 공동 동선을 유지합니다.",
+      guideNote: "기본 2팀 확정(영화 촬영지 투어 6명 + UTV 투어 5명, 짚라인 제외 · 중복 0명). 쿠알로아 이외에는 전원이 차량 2대로 공동 동선을 유지합니다.",
       items: [
         {
           id: "d7-movie",
@@ -556,21 +556,6 @@ window.HAWAII_TRIP_DATA = {
           photo: "assets/photos/utv.jpg",
           link: "https://www.kualoa.com/tours-and-activities/utv-raptor-tour",
           linkLabel: "UTV 안내"
-        },
-        {
-          id: "d7-zip",
-          time: "07:30–12:30",
-          period: "선택 옵션",
-          team: "대체안",
-          isOptional: true,
-          title: "대체 옵션 · 짚라인",
-          desc: "두 아이가 짚라인을 꼭 원할 경우만 3팀 전환: 짚라인 4, UTV 브레드·은비·서준맘 3, 영화 건희·정소영·은민·은진 4. 보호자 동의 및 신장 142cm·체중 32kg 등 조건 확인.",
-          participants: ["준영", "강희", "박광신", "서준"],
-          participantsLabel: "준영 · 강희 · 박광신 · 서준",
-          cost: "성인 $184.95 / 10~12세 $134.95",
-          photo: "assets/photos/zip.jpg",
-          link: "https://www.kualoa.com/tours-and-activities/zipline-tour",
-          linkLabel: "짚라인 안내"
         },
         {
           id: "d7-lanikai",
