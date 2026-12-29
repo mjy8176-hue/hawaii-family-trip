@@ -6,6 +6,13 @@
   const BOOKING_KEY = "oahu_together_2027_bookings_v1";
   const AUTHOR_KEY = "oahu_together_2027_last_author_v1";
 
+  // ---------- Admin (기획자 뷰) 접근 제어 ----------
+  // 기획자 뷰는 일반 가족 화면에서 숨겨져 있고, 별도 관리자 전용 URL(#admin=<키>)로만 열립니다.
+  // 공개 저장소이므로 소스에는 평문 키 대신 SHA-256 해시만 보관하고, 입력된 키를 해시해 비교합니다.
+  const ADMIN_KEY_SHA256 = "1e51a027428d75c0bdbaf90965994dadcaea1261c77bd35ec6a08fafbd3fb4f4";
+  const ADMIN_SESSION_KEY = "oahu_together_2027_admin_session_v1";
+  let adminUnlocked = false;
+
   // 선택적 외부 수집 엔드포인트 (Google Apps Script 웹 앱 URL)
   // 비어 있으면 기존 localStorage 전용 모드로 동작하고, URL이 들어오면 구글 시트와 양방향 동기화합니다.
   // 계약: GET -> { ok: true, comments: [...] }
@@ -120,6 +127,81 @@
     } catch {
       // ignore
     }
+  }
+
+  // ---------- Admin Access Gate (관리자 전용 키 검증) ----------
+  function sha256Hex(text) {
+    if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) {
+      return Promise.resolve(null);
+    }
+    try {
+      return window.crypto.subtle
+        .digest("SHA-256", new TextEncoder().encode(text))
+        .then((buf) =>
+          Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("")
+        )
+        .catch(() => null);
+    } catch {
+      return Promise.resolve(null);
+    }
+  }
+
+  function readAdminHashKey() {
+    const match = /^#admin=(.*)$/.exec(location.hash || "");
+    return match ? match[1] : null;
+  }
+
+  function hasAdminSession() {
+    try {
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setAdminSession(active) {
+    try {
+      if (active) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      } else {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  // 잠금 상태에 맞춰 하단 네비게이션의 '기획자 뷰' 탭과 관리자 화면을 표시/숨김 처리합니다.
+  function applyAdminUi() {
+    const navBtn = $("#navAdminBtn");
+    const bottomNav = $(".bottom-nav");
+    if (navBtn) navBtn.hidden = !adminUnlocked;
+    if (bottomNav) bottomNav.classList.toggle("has-admin", adminUnlocked);
+
+    if (!adminUnlocked) {
+      $("#viewAdmin").hidden = true;
+      $("#appShell").classList.remove("is-admin-wide");
+      if (state.view === "admin") state.view = "itinerary";
+    }
+  }
+
+  // URL 해시(#admin=<키>)가 있으면 해시를 검증하고, 없으면 같은 탭(sessionStorage) 세션을 확인합니다.
+  function resolveAdminAccess() {
+    const hashKey = readAdminHashKey();
+    if (hashKey !== null) {
+      return sha256Hex(hashKey).then((digest) => {
+        const matched = Boolean(digest) && digest === ADMIN_KEY_SHA256;
+        adminUnlocked = matched;
+        setAdminSession(matched);
+        applyAdminUi();
+        return { fromHash: true, unlocked: matched };
+      });
+    }
+    adminUnlocked = hasAdminSession();
+    applyAdminUi();
+    return Promise.resolve({ fromHash: false, unlocked: adminUnlocked });
   }
 
   // ---------- Optional Sync (Google Apps Script / Google Sheets) ----------
@@ -580,6 +662,7 @@
   }
 
   function renderAdminDashboard() {
+    if (!adminUnlocked) return;
     const total = state.comments.length;
     const pending = state.comments.filter((c) => c.status === "pending").length;
     const approved = state.comments.filter((c) => c.status === "approved").length;
@@ -767,6 +850,10 @@
 
   // ---------- View Switching ----------
   function switchView(nextView) {
+    // 관리자 모드가 잠겨 있으면 'admin' 뷰 전환을 차단합니다.
+    if (nextView === "admin" && !adminUnlocked) {
+      nextView = "itinerary";
+    }
     state.view = nextView;
     $("#viewItinerary").hidden = nextView !== "itinerary";
     $("#viewEssentials").hidden = nextView !== "essentials";
@@ -908,13 +995,31 @@
     renderDayNav();
     renderItinerary();
     renderEssentials();
-    renderAdminDashboard();
+    if (adminUnlocked) renderAdminDashboard();
   }
 
   // ---------- Event Delegation ----------
   function bindEvents() {
     // Bottom Navigation
     document.addEventListener("click", (e) => {
+      // Admin Exit (관리자 모드 종료 → 일반 가족 화면으로)
+      if (e.target.closest("#adminExitBtn")) {
+        adminUnlocked = false;
+        setAdminSession(false);
+        if (location.hash) {
+          try {
+            history.replaceState(null, "", location.pathname + location.search);
+          } catch {
+            location.hash = "";
+          }
+        }
+        applyAdminUi();
+        renderAll();
+        switchView("itinerary");
+        showToast("관리자 모드를 종료했습니다. 일반 가족 화면으로 돌아왔습니다.");
+        return;
+      }
+
       const navBtn = e.target.closest("[data-view]");
       if (navBtn) {
         switchView(navBtn.dataset.view);
@@ -1174,6 +1279,19 @@
       }
     });
 
+    // 관리자 전용 URL 해시가 바뀌면(같은 탭에서 주소를 붙여넣는 등) 잠금 상태를 다시 판정합니다.
+    window.addEventListener("hashchange", () => {
+      resolveAdminAccess().then((res) => {
+        if (res.fromHash && res.unlocked) {
+          renderAll();
+          switchView("admin");
+        } else if (!adminUnlocked && state.view === "admin") {
+          renderAll();
+          switchView("itinerary");
+        }
+      });
+    });
+
     // Scroll spy for sticky day pills when browsing all days
     let scrollTick = false;
     window.addEventListener(
@@ -1212,10 +1330,15 @@
     loadState();
     renderDday();
     renderPhases();
-    renderAll();
     bindEvents();
-    // SYNC_ENDPOINT가 설정돼 있으면 앱 시작 직후 서버의 최신 의견으로 갱신 (실패 시 localStorage 유지)
-    syncFromRemote();
+    resolveAdminAccess().then((access) => {
+      renderAll();
+      if (access.fromHash && access.unlocked) {
+        switchView("admin");
+      }
+      // SYNC_ENDPOINT가 설정돼 있으면 앱 시작 직후 서버의 최신 의견으로 갱신 (실패 시 localStorage 유지)
+      syncFromRemote();
+    });
   }
 
   init();

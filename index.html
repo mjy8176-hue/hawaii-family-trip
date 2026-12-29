@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0E4A48" />
   <title>우리들의 하와이 · 2027 가족 오아후 여행 가이드</title>
-  <meta name="description" content="2027년 2월 8일–15일 7박 8일 11명 가족 오아후 여행 모바일 가이드. 일차별 세부 일정, 가족 의견 댓글창, 총괄 기획자 대시보드를 한 곳에서 확인하세요." />
+  <meta name="description" content="2027년 2월 8일–15일 7박 8일 11명 가족 오아후 여행 모바일 가이드. 일차별 세부 일정과 가족 의견 댓글창을 한 곳에서 확인하세요." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
@@ -141,6 +141,7 @@
               <h2 class="admin-title">가족 의견 통합 관리</h2>
               <p class="admin-sub">각 일정 카드에 제출된 가족들의 요청 사항을 한눈에 모아보고 상태를 관리합니다.</p>
             </div>
+            <button type="button" id="adminExitBtn" class="admin-exit-btn" title="관리자 모드를 끝내고 일반 가족 화면으로 돌아갑니다">관리자 모드 종료</button>
           </div>
 
           <div id="adminKpiGrid" class="admin-kpi-grid"></div>
@@ -209,7 +210,8 @@
       <button type="button" class="bottom-nav-btn" data-view="essentials">
         <span>예약·차량</span>
       </button>
-      <button type="button" class="bottom-nav-btn" data-view="admin">
+      <!-- 기획자 뷰 탭: 관리자 전용 키(#admin=...)로 잠금 해제된 경우에만 JS가 표시합니다 -->
+      <button type="button" class="bottom-nav-btn" id="navAdminBtn" data-view="admin" hidden>
         <span>기획자 뷰</span>
         <span id="navPendingBadge" class="nav-badge" hidden>0</span>
       </button>
